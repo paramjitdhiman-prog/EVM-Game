@@ -2,42 +2,57 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EVM Game - Game Mode</title>
+<title>EVM Game - Fair Election</title>
 <style>
-body{font-family:Arial;background:#111;color:#fff;text-align:center;padding:15px}
-h1{color:#ffcc00}
-.card{background:#222;margin:10px auto;padding:12px;border-radius:12px;max-width:400px}
-button{padding:10px 15px;margin:5px;border:none;border-radius:8px;font-weight:bold}
+body{font-family:Arial;background:#111;color:#fff;text-align:center;padding:12px}
+h1{color:#ffcc00;font-size:22px}
+.sub{color:#ccc;font-size:13px}
+.card{background:#222;margin:10px auto;padding:12px;border-radius:12px;max-width:430px;border:1px solid #444}
+table{width:100%;font-size:13px;border-collapse:collapse;margin:8px 0}
+td{padding:4px;border:1px solid #444}
+.y{color:#4ade80}.n{color:#f87171}.u{color:#60a5fa}
+button{padding:10px 14px;margin:4px;border:none;border-radius:8px;font-weight:bold}
 .yes{background:#22c55e;color:#fff}.no{background:#ef4444;color:#fff}.neu{background:#3b82f6;color:#fff}
-#result{font-size:20px;margin-top:15px;color:#ffcc00}
+#result{background:#1e293b;padding:15px;border-radius:12px;max-width:430px;margin:15px auto;text-align:left}
+.win{color:#ffcc00;font-size:18px;font-weight:bold}
 </style>
 </head>
 <body>
-<h1>🗳️ EVM GAME - GAME MODE</h1>
-<p>YES = +1 | NO = -1 | NEUTRAL = 0</p>
+<h1>🗳️ EVM GAME - FAIR ELECTION</h1>
+<p class="sub">Decades-old Worksheet • Now Live Game<br>YES = +1 | NO = -1 | NEUTRAL = 0<br>Result = YES - NO | Total = YES + NO + NEUTRAL</p>
 <div id="game"></div>
 <button onclick="showResult()" style="background:#ffcc00;padding:15px 25px">SHOW RESULT</button>
+<button onclick="location.reload()" style="background:#666;color:#fff;padding:15px 20px">RESET</button>
 <div id="result"></div>
 <script>
-let candidates=[
-{name:"Gabbar Singh - Independent",score:0},
-{name:"Champkali Devi - N.P.P.",score:0},
-{name:"Professor Bhoola Ram - L.D.P.",score:0},
-{name:"Chotu Chaiwala - L.D.P.",score:0},
-{name:"Pinky Pandit - Independent",score:0},
-{name:"Lalu Lollipop - N.D.P.",score:0}];
-let html="";
-candidates.forEach((c,i)=>{
-html+=`<div class="card"><b>${i+1}. ${c.name}</b><br><span id="s${i}">Score: 0</span><br><button class="yes" onclick="vote(${i},1)">YES</button><button class="no" onclick="vote(${i},-1)">NO</button><button class="neu" onclick="vote(${i},0)">NEUTRAL</button></div>`;
+let c=[
+{name:"Gabbar Singh - Independent",y:0,n:0,u:0},
+{name:"Champkali Devi - N.P.P.",y:0,n:0,u:0},
+{name:"Professor Bhoola Ram - L.D.P.",y:0,n:0,u:0},
+{name:"Chotu Chaiwala - L.D.P.",y:0,n:0,u:0},
+{name:"Pinky Pandit - Independent",y:0,n:0,u:0},
+{name:"Lalu Lollipop - N.D.P.",y:0,n:0,u:0}];
+function render(){
+let h="";
+c.forEach((x,i)=>{
+let total=x.y+x.n+x.u, res=x.y-x.n;
+h+=`<div class="card"><b>${i+1}. ${x.name}</b><table><tr><td class="y">YES<br><b id="y${i}">${x.y}</b></td><td class="n">NO<br><b id="n${i}">${x.n}</b></td><td class="u">NEUTRAL<br><b id="u${i}">${x.u}</b></td><td>TOTAL<br><b id="t${i}">${total}</b></td><td>RESULT<br><b id="r${i}">${res}</b></td></tr></table><button class="yes" onclick="vote(${i},'y')">YES</button><button class="no" onclick="vote(${i},'n')">NO</button><button class="neu" onclick="vote(${i},'u')">NEUTRAL</button></div>`;
 });
-document.getElementById("game").innerHTML=html;
-function vote(i,v){candidates[i].score+=v;document.getElementById("s"+i).innerText="Score: "+candidates[i].score;}
-function showResult(){
-let sorted=[...candidates].sort((a,b)=>b.score-a.score);
-let r="<h2>🏆 WINNER: "+sorted[0].name+" - "+sorted[0].score+" points</h2>";
-sorted.forEach((c,i)=>{r+=`${i+1}. ${c.name} - ${c.score}<br>`});
-document.getElementById("result").innerHTML=r;
+document.getElementById("game").innerHTML=h;
 }
+function vote(i,t){c[i][t]++;render();}
+function showResult(){
+let sorted=[...c].map(x=>({...x,result:x.y-x.n,total:x.y+x.n+x.u})).sort((a,b)=>b.result-a.result);
+let maxYes=[...c].sort((a,b)=>b.y-a.y)[0];
+let maxPolled=sorted[0];
+let loser=sorted[sorted.length-1];
+let r=`<div class="win">🏆 WINNER: ${maxPolled.name} - ${maxPolled.result} points</div><br>⭐ Max YES: ${maxYes.name} - ${maxYes.y}<br>📊 Max Polled (Result): ${maxPolled.name} - ${maxPolled.result}<br>📉 Loser: ${loser.name} - ${loser.result}<br><hr>`;
+sorted.forEach((x,i)=>{r+=`${i+1}. ${x.name}<br>YES ${x.y} | NO ${x.n} | NEUTRAL ${x.u} | TOTAL ${x.total} | RESULT <b>${x.result}</b><br><br>`});
+r+=`<small>Like your worksheet: Result = YES - NO. Most YES does not always win.</small>`;
+document.getElementById("result").innerHTML=r;
+window.scrollTo(0,document.body.scrollHeight);
+}
+render();
 </script>
 </body>
 </html>
