@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EVM Game - Game Mode</title>
+<style>
+body{font-family:Arial;background:#111;color:#fff;text-align:center;padding:15px}
+h1{color:#ffcc00}
+.card{background:#222;margin:10px auto;padding:12px;border-radius:12px;max-width:400px}
+button{padding:10px 15px;margin:5px;border:none;border-radius:8px;font-weight:bold}
+.yes{background:#22c55e;color:#fff}.no{background:#ef4444;color:#fff}.neu{background:#3b82f6;color:#fff}
+#result{font-size:20px;margin-top:15px;color:#ffcc00}
+</style>
+</head>
+<body>
+<h1>🗳️ EVM GAME - GAME MODE</h1>
+<p>YES = +1 | NO = -1 | NEUTRAL = 0</p>
+<div id="game"></div>
+<button onclick="showResult()" style="background:#ffcc00;padding:15px 25px">SHOW RESULT</button>
+<div id="result"></div>
+<script>
+let candidates=[
+{name:"Gabbar Singh - Independent",score:0},
+{name:"Champkali Devi - N.P.P.",score:0},
+{name:"Professor Bhoola Ram - L.D.P.",score:0},
+{name:"Chotu Chaiwala - L.D.P.",score:0},
+{name:"Pinky Pandit - Independent",score:0},
+{name:"Lalu Lollipop - N.D.P.",score:0}];
+let html="";
+candidates.forEach((c,i)=>{
+html+=`<div class="card"><b>${i+1}. ${c.name}</b><br><span id="s${i}">Score: 0</span><br><button class="yes" onclick="vote(${i},1)">YES</button><button class="no" onclick="vote(${i},-1)">NO</button><button class="neu" onclick="vote(${i},0)">NEUTRAL</button></div>`;
+});
+document.getElementById("game").innerHTML=html;
+function vote(i,v){candidates[i].score+=v;document.getElementById("s"+i).innerText="Score: "+candidates[i].score;}
+function showResult(){
+let sorted=[...candidates].sort((a,b)=>b.score-a.score);
+let r="<h2>🏆 WINNER: "+sorted[0].name+" - "+sorted[0].score+" points</h2>";
+sorted.forEach((c,i)=>{r+=`${i+1}. ${c.name} - ${c.score}<br>`});
+document.getElementById("result").innerHTML=r;
+}
+</script>
+</body>
+</html>
