@@ -1,91 +1,215 @@
+
 <!DOCTYPE html>
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EVM Game - Fair Election</title>
+<title>EVM Election Spreadsheet</title>
 <style>
-body{font-family:Arial;background:#111;color:#fff;text-align:center;padding:12px}
-h1{color:#ffcc00;font-size:22px}
-.sub{color:#ccc;font-size:13px}
-.setup{background:#1e293b;padding:15px;border-radius:12px;max-width:430px;margin:10px auto}
-input{padding:12px;font-size:18px;width:120px;text-align:center;border-radius:8px;border:none}
-.card{background:#222;margin:10px auto;padding:12px;border-radius:12px;max-width:430px;border:1px solid #444}
-table{width:100%;font-size:13px;border-collapse:collapse;margin:8px 0}
-td{padding:5px;border:1px solid #444}
-.y{color:#4ade80}.n{color:#f87171}.u{color:#60a5fa}
-button{padding:11px 18px;margin:4px;border:none;border-radius:8px;font-weight:bold}
-.yes{background:#22c55e;color:#fff}.no{background:#ef4444;color:#fff}
-button:disabled{opacity:0.4}
-#result{background:#1e293b;padding:15px;border-radius:12px;max-width:430px;margin:15px auto;text-align:left}
-.win{color:#ffcc00;font-size:18px;font-weight:bold}
+*{box-sizing:border-box}
+body{font-family:Arial;background:#111827;color:white;padding:10px;margin:0}
+h2{text-align:center;color:#ffcc00;font-size:21px}
+.sub{text-align:center;color:#ccc;font-size:12px}
+.setup{background:#263449;padding:12px;border-radius:8px;margin:12px auto;max-width:900px;text-align:center}
+input{padding:9px;width:100px;font-size:17px;text-align:center;border:0;border-radius:5px}
+button{border:0;border-radius:5px;padding:7px 8px;font-weight:bold;cursor:pointer}
+.start{background:#ffcc00;margin:8px}
+.wrap{max-width:1100px;margin:12px auto;overflow-x:auto;background:#1e293b;border-radius:8px}
+table{
+ width:100%;
+ border-collapse:collapse;
+ table-layout:auto;
+ font-size:13px;
+}
+th,td{
+ border:1px solid #475569;
+ padding:6px 5px;
+ text-align:center;
+ white-space:nowrap;
+}
+th{background:#334155;color:#ffcc00}
+td.name{
+ text-align:left;
+ font-weight:bold;
+ white-space:normal;
+ min-width:0;
+}
+.y{color:#4ade80;font-weight:bold}
+.n{color:#f87171;font-weight:bold}
+.u{color:#60a5fa;font-weight:bold}
+.res{color:#ffcc00;font-weight:bold}
+.votes{display:flex;gap:3px;justify-content:center}
+.yes{background:#16a34a;color:white}
+.no{background:#dc2626;color:white}
+.vote{padding:7px 6px;font-size:11px}
+.vote:disabled{opacity:.3}
+#result{max-width:900px;margin:15px auto;background:#263449;padding:15px;border-radius:8px;line-height:1.8}
+.win{color:#ffcc00;font-weight:bold;font-size:18px}
+.actions{text-align:center;margin:12px}
+.show{background:#ffcc00}
+.reset{background:#64748b;color:white}
+small{color:#cbd5e1}
 </style>
 </head>
 <body>
-<h1>🗳️ EVM GAME - FAIR ELECTION</h1>
-<p class="sub">Decades-old Worksheet • Now Live Game<br>Result = YES - NO<br>Neutral = Electors - YES - NO</p>
+
+<h2>🗳️ EVM GAME - FAIR ELECTION</h2>
+<p class="sub">
+Spreadsheet Style • Live Voting<br>
+RESULT = YES - NO |
+NEUTRAL = Electors - YES - NO
+</p>
 
 <div class="setup" id="setup">
-<b>Step 1: Set Number of Electors</b><br><br>
-<input type="number" id="electorsInput" value="10" min="1" max="100000"><br><br>
-<button onclick="setElectors()" style="background:#ffcc00;padding:12px 25px">SET ELECTORS & START</button><br>
-<small>Like worksheet: 1000 electors. For quick test, try 10.</small>
+<b>SET NUMBER OF ELECTORS</b><br><br>
+<input type="number" id="electorsInput" value="10" min="1" max="100000">
+<button class="start" onclick="setElectors()">START</button>
+<br><small>Example: 1000 electors</small>
 </div>
 
-<div id="game"></div>
-<div id="actions" style="display:none">
-<button onclick="showResult()" style="background:#ffcc00;padding:15px 25px">SHOW RESULT</button>
-<button onclick="location.reload()" style="background:#666;color:#fff;padding:15px 20px">RESET</button>
+<div class="wrap">
+<table>
+<thead>
+<tr>
+<th>Sr.</th>
+<th>Candidate / Party</th>
+<th>VOTE</th>
+<th>YES</th>
+<th>NO</th>
+<th>NEUTRAL</th>
+<th>RESULT</th>
+</tr>
+</thead>
+<tbody id="game">
+<tr><td colspan="7">Set electors to start voting</td></tr>
+</tbody>
+</table>
 </div>
+
+<div class="actions" id="actions" style="display:none">
+<button class="show" onclick="showResult()">SHOW RESULT</button>
+<button class="reset" onclick="location.reload()">RESET</button>
+</div>
+
 <div id="result"></div>
 
 <script>
 let electors=0;
+
 let c=[
 {name:"Gabbar Singh - Independent",y:0,n:0},
 {name:"Champkali Devi - N.P.P.",y:0,n:0},
 {name:"Professor Bhoola Ram - L.D.P.",y:0,n:0},
 {name:"Chotu Chaiwala - L.D.P.",y:0,n:0},
 {name:"Pinky Pandit - Independent",y:0,n:0},
-{name:"Lalu Lollipop - N.D.P.",y:0,n:0}];
+{name:"Lalu Lollipop - N.D.P.",y:0,n:0}
+];
 
 function setElectors(){
-let v=parseInt(document.getElementById("electorsInput").value);
-if(!v||v<1){alert("Please enter number of electors, e.g. 1000");return;}
-electors=v;
-document.getElementById("setup").innerHTML="<b>✅ Electors Set: "+electors+"</b><br><small>Now vote YES or NO for each candidate. Neutral will be calculated automatically.</small>";
-document.getElementById("actions").style.display="block";
-render();
+ let v=parseInt(document.getElementById("electorsInput").value);
+
+ if(!v||v<1||v>100000){
+  alert("Enter electors between 1 and 100000");
+  return;
+ }
+
+ electors=v;
+ document.getElementById("setup").innerHTML=
+ "<b>✅ ELECTORS SET: "+electors+"</b>";
+
+ document.getElementById("actions").style.display="block";
+ render();
 }
+
 function render(){
-let h="";
-c.forEach((x,i)=>{
-let neutral=electors-x.y-x.n;
-let res=x.y-x.n;
-let remaining=neutral;
-let disabled = remaining<=0 ? "disabled" : "";
-h+=`<div class="card"><b>${i+1}. ${x.name}</b><table><tr><td class="y">YES<br><b>${x.y}</b></td><td class="n">NO<br><b>${x.n}</b></td><td class="u">NEUTRAL (Auto)<br><b>${neutral}</b></td><td>TOTAL<br><b>${electors}</b></td><td>RESULT<br><b>${res}</b></td></tr></table><small>Remaining to vote: ${remaining} / ${electors}</small><br><button class="yes" onclick="vote(${i},'y')" ${disabled}>YES +1</button><button class="no" onclick="vote(${i},'n')" ${disabled}>NO -1</button><button onclick="undo(${i})" style="background:#555;color:#fff">UNDO</button></div>`;
-});
-document.getElementById("game").innerHTML=h;
+ let h="";
+
+ c.forEach((x,i)=>{
+  let neutral=electors-x.y-x.n;
+  let result=x.y-x.n;
+  let disabled=neutral<=0?"disabled":"";
+
+  h+=`
+  <tr>
+   <td>${i+1}</td>
+   <td class="name">${x.name}</td>
+   <td>
+    <div class="votes">
+     <button class="yes vote" onclick="vote(${i},'y')" ${disabled}>YES</button>
+     <button class="no vote" onclick="vote(${i},'n')" ${disabled}>NO</button>
+    </div>
+   </td>
+   <td class="y">${x.y}</td>
+   <td class="n">${x.n}</td>
+   <td class="u">${neutral}</td>
+   <td class="res">${result}</td>
+  </tr>`;
+ });
+
+ document.getElementById("game").innerHTML=h;
 }
+
 function vote(i,t){
-if(c[i].y+c[i].n>=electors){alert("All "+electors+" electors have voted for this candidate. Neutral = "+(electors-c[i].y-c[i].n));return;}
-c[i][t]++; render();
+ if(c[i].y+c[i].n>=electors)return;
+ c[i][t]++;
+ render();
 }
-function undo(i){
-if(c[i].y>0) c[i].y--;
-else if(c[i].n>0) c[i].n--;
-render();
-}
+
 function showResult(){
-let sorted=[...c].map(x=>({...x,neutral:electors-x.y-x.n,result:x.y-x.n})).sort((a,b)=>b.result-a.result);
-let maxYes=[...c].sort((a,b)=>b.y-a.y)[0];
-let loser=sorted[sorted.length-1];
-let r=`<div class="win">🏆 WINNER: ${sorted[0].name} - ${sorted[0].result} points</div><br>⭐ Max YES: ${maxYes.name} - ${maxYes.y}<br>📊 Max Polled (Result): ${sorted[0].name} - ${sorted[0].result}<br>📉 Loser: ${loser.name} - ${loser.result}<br><hr>`;
-sorted.forEach((x,i)=>{r+=`${i+1}. ${x.name}<br>YES ${x.y} | NO ${x.n} | NEUTRAL ${x.neutral} | TOTAL ${electors} | RESULT <b>${x.result}</b><br><br>`});
-r+=`<small>Worksheet logic: Neutral = Electors - YES - NO. Result = YES - NO.</small>`;
-document.getElementById("result").innerHTML=r;
-window.scrollTo(0,document.body.scrollHeight);
+ let sorted=[...c].map(x=>({
+  ...x,
+  neutral:electors-x.y-x.n,
+  result:x.y-x.n
+ })).sort((a,b)=>b.result-a.result);
+
+ let maxYes=[...c].sort((a,b)=>b.y-a.y)[0];
+ let loser=sorted[sorted.length-1];
+
+ let r=`
+ <div class="win">
+ 🏆 WINNER: ${sorted[0].name}
+ (${sorted[0].result} points)
+ </div>
+
+ ⭐ Max YES: ${maxYes.name} - ${maxYes.y}<br>
+ 📉 Lowest Result: ${loser.name} - ${loser.result}
+ <hr>
+ <b>FINAL ELECTION RESULT</b>
+
+ <div class="wrap">
+ <table>
+ <tr>
+ <th>Rank</th>
+ <th>Candidate</th>
+ <th>YES</th>
+ <th>NO</th>
+ <th>NEUTRAL</th>
+ <th>RESULT</th>
+ </tr>`;
+
+ sorted.forEach((x,i)=>{
+  r+=`
+  <tr>
+   <td>${i+1}</td>
+   <td class="name">${x.name}</td>
+   <td class="y">${x.y}</td>
+   <td class="n">${x.n}</td>
+   <td class="u">${x.neutral}</td>
+   <td class="res">${x.result}</td>
+  </tr>`;
+ });
+
+ r+=`
+ </table>
+ </div>
+ <small>
+ Neutral = Electors - YES - NO |
+ Result = YES - NO
+ </small>`;
+
+ document.getElementById("result").innerHTML=r;
+ document.getElementById("result").scrollIntoView({behavior:"smooth"});
 }
 </script>
+
 </body>
 </html>
