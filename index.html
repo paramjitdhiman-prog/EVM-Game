@@ -1,15 +1,14 @@
-
 <!DOCTYPE html>
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EVM Election Spreadsheet</title>
+<title>EVM Election Simulator 2.3</title>
 
 <style>
 *{box-sizing:border-box}
 
 body{
- font-family:Arial;
+ font-family:Arial,sans-serif;
  background:#111827;
  color:white;
  padding:10px;
@@ -17,35 +16,77 @@ body{
 }
 
 h2{text-align:center;color:#ffcc00;font-size:21px}
-.sub{text-align:center;color:#ccc;font-size:12px}
+.sub{text-align:center;color:#ccc;font-size:12px;line-height:1.6}
 
 .setup{
  background:#263449;
- padding:12px;
+ padding:14px;
  border-radius:8px;
  margin:12px auto;
- max-width:900px;
+ max-width:950px;
  text-align:center;
 }
 
-input{
- padding:9px;
- width:100px;
- font-size:17px;
- text-align:center;
- border:0;
- border-radius:5px;
+.modeButtons{
+ display:flex;
+ justify-content:center;
+ gap:10px;
+ margin:12px 0;
+ flex-wrap:wrap;
 }
 
 button{
  border:0;
  border-radius:5px;
- padding:8px 10px;
+ padding:9px 11px;
  font-weight:bold;
  cursor:pointer;
 }
 
+button:disabled{opacity:.4;cursor:not-allowed}
+
+.modeBtn{background:#475569;color:white;padding:11px 18px}
+.modeBtn.active{background:#ffcc00;color:#111827}
 .start{background:#ffcc00;margin:8px}
+.autoStart{background:#16a34a;color:white;margin:8px}
+
+input[type=number]{
+ padding:9px;
+ width:90px;
+ font-size:16px;
+ text-align:center;
+ border:0;
+ border-radius:5px;
+}
+
+input[type=range]{
+ width:100%;
+ accent-color:#ffcc00;
+}
+
+.settingsGrid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:12px;
+ margin:15px 0;
+ text-align:left;
+}
+
+.setting{
+ background:#172554;
+ padding:10px;
+ border-radius:7px;
+}
+
+.setting label{
+ display:block;
+ color:#e2e8f0;
+ font-size:13px;
+ margin-bottom:7px;
+ font-weight:bold;
+}
+
+.setting strong{color:#ffcc00}
 
 .wrap{
  width:100%;
@@ -70,31 +111,18 @@ th,td{
  white-space:nowrap;
 }
 
-/* FIRST TABLE COLUMN WIDTHS */
-
-th:nth-child(1),td:nth-child(1){
- width:30px;
-}
-
-th:nth-child(2),td:nth-child(2){
- width:115px;
-}
-
-th:nth-child(3),td:nth-child(3){
- width:105px;
-}
+th:nth-child(1),td:nth-child(1){width:30px}
+th:nth-child(2),td:nth-child(2){width:115px}
+th:nth-child(3),td:nth-child(3){width:105px}
 
 th:nth-child(4),td:nth-child(4),
 th:nth-child(5),td:nth-child(5),
 th:nth-child(6),td:nth-child(6),
 th:nth-child(7),td:nth-child(7){
- width:calc((100% - 280px)/4);
+ width:calc((100% - 250px)/4);
 }
 
-th{
- background:#334155;
- color:#ffcc00;
-}
+th{background:#334155;color:#ffcc00}
 
 td.name{
  text-align:left;
@@ -117,16 +145,56 @@ td.name{
 .yes{background:#16a34a;color:white}
 .no{background:#dc2626;color:white}
 
-.vote{
- padding:7px 5px;
- font-size:11px;
- min-width:45px;
-}
-
+.vote{padding:7px 5px;font-size:11px;min-width:45px}
 .vote:disabled{opacity:.3}
 
+.info{
+ background:#172554;
+ border:1px solid #3b82f6;
+ padding:12px;
+ border-radius:7px;
+ margin:12px auto;
+ max-width:950px;
+ text-align:center;
+ line-height:1.7;
+}
+
+.progressBox{
+ max-width:950px;
+ margin:12px auto;
+ background:#263449;
+ padding:12px;
+ border-radius:8px;
+ text-align:center;
+}
+
+.progressTrack{
+ height:17px;
+ background:#475569;
+ border-radius:20px;
+ overflow:hidden;
+ margin:9px 0;
+}
+
+.progressFill{
+ height:100%;
+ width:0%;
+ background:#16a34a;
+ transition:width .08s linear;
+}
+
+.progressText{
+ color:#ffcc00;
+ font-weight:bold;
+ font-size:13px;
+}
+
+.actions{text-align:center;margin:12px}
+.show{background:#ffcc00}
+.reset{background:#64748b;color:white}
+
 #result{
- max-width:900px;
+ max-width:950px;
  margin:15px auto;
  background:#263449;
  padding:15px;
@@ -134,18 +202,7 @@ td.name{
  line-height:1.8;
 }
 
-.win{
- color:#ffcc00;
- font-weight:bold;
- font-size:18px;
-}
-
-.actions{text-align:center;margin:12px}
-.show{background:#ffcc00}
-.reset{background:#64748b;color:white}
-small{color:#cbd5e1}
-
-/* SECOND RESULT TABLE */
+.win{color:#ffcc00;font-weight:bold;font-size:18px}
 
 .resultTable{
  width:100%;
@@ -153,50 +210,225 @@ small{color:#cbd5e1}
  border-collapse:collapse;
 }
 
-/* Equal width for columns 3, 4, 5 and 6 */
-.resultTable th:nth-child(n+3),
-.resultTable td:nth-child(n+3){
+.resultTable col:nth-child(1){width:30px}
+.resultTable col:nth-child(2){width:115px}
+.resultTable col:nth-child(n+3){
  width:calc((100% - 145px)/4);
 }
 
-.resultTable th:nth-child(1),
-.resultTable td:nth-child(1){
- width:30px;
+.resultTable td.name{
+ white-space:normal;
+ overflow-wrap:break-word;
 }
 
-.resultTable th:nth-child(2),
-.resultTable td:nth-child(2){
- width:115px;
+.chartBox{
+ max-width:950px;
+ margin:15px auto;
+ background:#1e293b;
+ padding:13px;
+ border-radius:8px;
 }
 
+.chartTitle{
+ color:#ffcc00;
+ font-weight:bold;
+ margin-bottom:15px;
+ text-align:center;
+}
+
+.chartRow{margin:14px 0}
+.chartName{font-size:13px;font-weight:bold;margin-bottom:5px}
+
+.barLine{
+ display:flex;
+ align-items:center;
+ gap:7px;
+ margin:4px 0;
+ font-size:11px;
+}
+
+.barLabel{width:55px;flex-shrink:0}
+
+.barTrack{
+ flex:1;
+ height:13px;
+ background:#475569;
+ border-radius:3px;
+ overflow:hidden;
+}
+
+.bar{height:100%}
+.barYes{background:#16a34a}
+.barNo{background:#dc2626}
+.barNeutral{background:#3b82f6}
+
+.barValue{width:48px;text-align:right}
+
+.legend{
+ display:flex;
+ justify-content:center;
+ flex-wrap:wrap;
+ gap:15px;
+ font-size:12px;
+ margin-top:12px;
+}
+
+.legend span{display:flex;align-items:center;gap:5px}
+.dot{width:10px;height:10px;display:inline-block;border-radius:2px}
+
+.summaryGrid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:8px;
+ margin:12px 0;
+}
+
+.summaryCard{
+ background:#172554;
+ padding:10px;
+ border-radius:7px;
+ text-align:center;
+}
+
+.summaryCard small{color:#cbd5e1;display:block}
+.summaryCard strong{color:#ffcc00;font-size:19px}
+
+.hidden{display:none!important}
+small{color:#cbd5e1}
+
+@media(max-width:420px){
+ .settingsGrid{grid-template-columns:1fr}
+ .summaryGrid{grid-template-columns:1fr 1fr}
+}
 </style>
 </head>
 
 <body>
 
-<h2>🗳️ EVM GAME - FAIR ELECTION</h2>
+<h2>🗳️ EVM ELECTION SIMULATOR</h2>
 
 <p class="sub">
-Spreadsheet Style • Live Voting<br>
+VERSION 2.3 • MANUAL & AUTO MODE<br>
 RESULT = YES - NO |
+POLLED = YES + NO |
 NEUTRAL = Electors - YES - NO
 </p>
 
-<div class="setup" id="setup">
+<div class="setup">
 
-<b>SET NUMBER OF ELECTORS</b><br><br>
+<b>SELECT ELECTION MODE</b>
+
+<div class="modeButtons">
+<button class="modeBtn active" id="manualModeBtn"
+onclick="selectMode('manual')">✋ MANUAL MODE</button>
+
+<button class="modeBtn" id="autoModeBtn"
+onclick="selectMode('auto')">🤖 AUTO MODE</button>
+</div>
+
+<div id="manualPanel">
+
+<b>SET NUMBER OF ELECTORS</b>
+<br><br>
 
 <input type="number" id="electorsInput"
 value="10" min="1" max="100000">
 
-<button class="start" onclick="setElectors()">START</button>
+<button class="start" onclick="setElectors()">
+START MANUAL VOTING
+</button>
 
-<br><small>Example: 1000 electors</small>
+<br>
+<small>Enter electors between 1 and 100000</small>
+
+</div>
+
+<div id="autoPanel" class="hidden">
+
+<b>AUTO ELECTION SETTINGS</b>
+
+<div class="settingsGrid">
+
+<div class="setting">
+<label>Total Electors</label>
+<input type="number" id="autoElectors"
+value="500" min="10" max="100000">
+</div>
+
+<div class="setting">
+<label>
+Overall Abstention:
+<strong id="abstainValue">15%</strong>
+</label>
+<input type="range" id="abstainRange"
+min="0" max="60" value="15"
+oninput="updateLabels()">
+</div>
+
+<div class="setting">
+<label>
+Average Candidate Neutral:
+<strong id="neutralValue">15%</strong>
+</label>
+<input type="range" id="neutralRange"
+min="0" max="80" value="15"
+oninput="updateLabels()">
+</div>
+
+<div class="setting">
+<label>
+YES Voting Tendency:
+<strong id="yesValue">55%</strong>
+</label>
+<input type="range" id="yesRange"
+min="0" max="100" value="55"
+oninput="updateLabels()">
+</div>
+
+<div class="setting">
+<label>
+Simulation Duration:
+<strong id="durationValue">5 seconds</strong>
+</label>
+<input type="range" id="durationRange"
+min="2" max="30" value="5"
+oninput="updateLabels()">
+</div>
+
+</div>
+
+<small>
+Each candidate receives an independently randomized neutral percentage,
+within ±10 percentage points of the selected average.
+</small>
+<br><br>
+
+<button class="autoStart" id="runAutoBtn"
+onclick="runAutoElection()">
+▶ START LIVE SIMULATION
+</button>
+
+</div>
+</div>
+
+<div class="info hidden" id="electionInfo"></div>
+
+<div class="progressBox hidden" id="progressBox">
+
+<b>LIVE ELECTION PROGRESS</b>
+
+<div class="progressTrack">
+<div class="progressFill" id="progressFill"></div>
+</div>
+
+<div class="progressText" id="progressText">0%</div>
+<small id="progressDetail">Waiting to start</small>
 
 </div>
 
 <div class="wrap">
 <table>
+
 <thead>
 <tr>
 <th>Sr.</th>
@@ -210,15 +442,19 @@ value="10" min="1" max="100000">
 </thead>
 
 <tbody id="game">
-<tr><td colspan="7">Set electors to start voting</td></tr>
+<tr><td colspan="7">Select a mode and start election</td></tr>
 </tbody>
+
 </table>
 </div>
 
-<div class="actions" id="actions" style="display:none">
+<div class="actions hidden" id="actions">
 
-<button class="show" onclick="showResult()">SHOW RESULT</button>
-<button class="reset" onclick="location.reload()">RESET</button>
+<button class="show" id="showBtn" onclick="showResult()">
+SHOW RESULT
+</button>
+
+<button class="reset" onclick="resetElection()">RESET</button>
 
 </div>
 
@@ -227,6 +463,12 @@ value="10" min="1" max="100000">
 <script>
 
 let electors=0;
+let abstained=0;
+let mode="manual";
+let electionStarted=false;
+let simulationRunning=false;
+let simulationTimer=null;
+let resultShown=false;
 
 let c=[
 {name:"Gabbar Singh - Independent",y:0,n:0},
@@ -237,6 +479,68 @@ let c=[
 {name:"Lalu Lollipop - N.D.P.",y:0,n:0}
 ];
 
+let targets=[];
+
+function randomInt(min,max){
+ return Math.floor(Math.random()*(max-min+1))+min;
+}
+
+function updateLabels(){
+
+ document.getElementById("abstainValue").innerText=
+ document.getElementById("abstainRange").value+"%";
+
+ document.getElementById("neutralValue").innerText=
+ document.getElementById("neutralRange").value+"%";
+
+ document.getElementById("yesValue").innerText=
+ document.getElementById("yesRange").value+"%";
+
+ document.getElementById("durationValue").innerText=
+ document.getElementById("durationRange").value+" seconds";
+}
+
+function selectMode(selected){
+
+ if(simulationTimer)clearInterval(simulationTimer);
+
+ simulationRunning=false;
+ electionStarted=false;
+ resultShown=false;
+ mode=selected;
+
+ document.getElementById("manualPanel")
+ .classList.toggle("hidden",mode!=="manual");
+
+ document.getElementById("autoPanel")
+ .classList.toggle("hidden",mode!=="auto");
+
+ document.getElementById("manualModeBtn")
+ .classList.toggle("active",mode==="manual");
+
+ document.getElementById("autoModeBtn")
+ .classList.toggle("active",mode==="auto");
+
+ document.getElementById("electionInfo").classList.add("hidden");
+ document.getElementById("progressBox").classList.add("hidden");
+ document.getElementById("actions").classList.add("hidden");
+ document.getElementById("result").innerHTML="";
+
+ document.getElementById("runAutoBtn").disabled=false;
+
+ document.getElementById("game").innerHTML=
+ '<tr><td colspan="7">Start the selected election mode</td></tr>';
+}
+
+function resetVotes(){
+ c.forEach(x=>{
+  x.y=0;
+  x.n=0;
+ });
+}
+
+/* MANUAL MODE */
+
 function setElectors(){
 
  let v=parseInt(document.getElementById("electorsInput").value);
@@ -246,15 +550,190 @@ function setElectors(){
   return;
  }
 
+ if(simulationTimer)clearInterval(simulationTimer);
+
+ simulationRunning=false;
+ resultShown=false;
+ mode="manual";
  electors=v;
+ abstained=0;
+ electionStarted=true;
 
- document.getElementById("setup").innerHTML=
- "<b>✅ ELECTORS SET: "+electors+"</b>";
+ resetVotes();
 
- document.getElementById("actions").style.display="block";
+ document.getElementById("electionInfo").classList.remove("hidden");
+
+ document.getElementById("electionInfo").innerHTML=
+ "<b>✋ MANUAL ELECTION STARTED</b><br>"+
+ "Total Electors: <b>"+electors+"</b>";
+
+ document.getElementById("progressBox").classList.add("hidden");
+ document.getElementById("actions").classList.remove("hidden");
+ document.getElementById("showBtn").disabled=false;
+ document.getElementById("result").innerHTML="";
 
  render();
 }
+
+/* AUTO MODE - UNCHANGED */
+
+function runAutoElection(){
+
+ if(simulationRunning)return;
+
+ let total=parseInt(document.getElementById("autoElectors").value);
+
+ if(!total||total<10||total>100000){
+  alert("Enter electors between 10 and 100000");
+  return;
+ }
+
+ electors=total;
+ resultShown=false;
+
+ let abstainPercent=Number(
+ document.getElementById("abstainRange").value
+ );
+
+ let neutralBase=Number(
+ document.getElementById("neutralRange").value
+ );
+
+ let yesBase=Number(
+ document.getElementById("yesRange").value
+ );
+
+ let duration=Number(
+ document.getElementById("durationRange").value
+ );
+
+ abstained=Math.round(electors*abstainPercent/100);
+
+ let participating=electors-abstained;
+
+ resetVotes();
+ targets=[];
+
+ c.forEach((x)=>{
+
+  let variation=randomInt(-10,10);
+
+  let candidateNeutralPercent=Math.max(
+   0,
+   Math.min(100,neutralBase+variation)
+  );
+
+  let candidateNeutral=Math.round(
+   participating*candidateNeutralPercent/100
+  );
+
+  let candidateVotes=participating-candidateNeutral;
+
+  let yesVariation=randomInt(-10,10);
+
+  let actualYesPercent=Math.max(
+   0,
+   Math.min(100,yesBase+yesVariation)
+  );
+
+  let yesCount=Math.round(
+   candidateVotes*actualYesPercent/100
+  );
+
+  let noCount=candidateVotes-yesCount;
+
+  targets.push({
+   y:yesCount,
+   n:noCount,
+   candidateNeutral:candidateNeutral
+  });
+
+ });
+
+ electionStarted=true;
+ simulationRunning=true;
+
+ document.getElementById("result").innerHTML="";
+ document.getElementById("actions").classList.remove("hidden");
+ document.getElementById("showBtn").disabled=true;
+ document.getElementById("runAutoBtn").disabled=true;
+
+ document.getElementById("electionInfo").classList.remove("hidden");
+
+ document.getElementById("electionInfo").innerHTML=
+ "<b>🤖 AUTO ELECTION IN PROGRESS</b><br>"+
+ "Total Electors: <b>"+electors+"</b><br>"+
+ "Overall Abstained: <b>"+abstained+"</b><br>"+
+ "Participating Electors: <b>"+participating+"</b><br>"+
+ "<small>Candidate-wise neutral figures are independently generated.</small>";
+
+ document.getElementById("progressBox").classList.remove("hidden");
+
+ document.getElementById("progressFill").style.width="0%";
+ document.getElementById("progressText").innerText="0%";
+
+ render();
+
+ startLiveSimulation(duration);
+}
+
+/* LIVE SIMULATION - UNCHANGED */
+
+function startLiveSimulation(duration){
+
+ let totalSteps=duration*20;
+ let step=0;
+
+ simulationTimer=setInterval(()=>{
+
+  step++;
+
+  let progress=Math.min(step/totalSteps,1);
+
+  c.forEach((x,i)=>{
+
+   x.y=Math.floor(targets[i].y*progress);
+   x.n=Math.floor(targets[i].n*progress);
+
+   if(progress===1){
+    x.y=targets[i].y;
+    x.n=targets[i].n;
+   }
+
+  });
+
+  render();
+
+  let percent=Math.round(progress*100);
+
+  document.getElementById("progressFill").style.width=percent+"%";
+  document.getElementById("progressText").innerText=percent+"% COMPLETED";
+
+  document.getElementById("progressDetail").innerText=
+  "Simulation step "+step+" of "+totalSteps;
+
+  if(progress>=1){
+
+   clearInterval(simulationTimer);
+   simulationRunning=false;
+
+   document.getElementById("progressDetail").innerText=
+   "✅ All votes counted successfully";
+
+   document.getElementById("electionInfo").innerHTML=
+   "<b>✅ AUTO ELECTION COMPLETED</b><br>"+
+   "Total Electors: <b>"+electors+"</b><br>"+
+   "Overall Abstained: <b>"+abstained+"</b><br>"+
+   "Participating Electors: <b>"+(electors-abstained)+"</b>";
+
+   document.getElementById("showBtn").disabled=false;
+   document.getElementById("runAutoBtn").disabled=false;
+  }
+
+ },50);
+}
+
+/* RENDER TABLE */
 
 function render(){
 
@@ -264,7 +743,10 @@ function render(){
 
   let neutral=electors-x.y-x.n;
   let result=x.y-x.n;
-  let disabled=neutral<=0?"disabled":"";
+
+  let disabled=
+   (mode==="auto" || simulationRunning || resultShown || x.y+x.n>=electors)
+   ?"disabled":"";
 
   h+=`
   <tr>
@@ -274,7 +756,6 @@ function render(){
     <div class="votes">
      <button class="yes vote"
      onclick="vote(${i},'y')" ${disabled}>YES</button>
-
      <button class="no vote"
      onclick="vote(${i},'n')" ${disabled}>NO</button>
     </div>
@@ -289,46 +770,199 @@ function render(){
  document.getElementById("game").innerHTML=h;
 }
 
+/* MANUAL VOTING */
+
 function vote(i,t){
 
+ if(!electionStarted || mode!=="manual")return;
+ if(resultShown)return;
  if(c[i].y+c[i].n>=electors)return;
 
  c[i][t]++;
  render();
 }
 
+/* GRAPHICAL RESULTS */
+
+function createChart(sorted){
+
+ let html=`
+ <div class="chartBox">
+ <div class="chartTitle">📊 CANDIDATE-WISE VOTING ANALYSIS</div>
+
+ <div class="legend">
+ <span><i class="dot" style="background:#16a34a"></i> YES</span>
+ <span><i class="dot" style="background:#dc2626"></i> NO</span>
+ <span><i class="dot" style="background:#3b82f6"></i> NEUTRAL</span>
+ </div>`;
+
+ sorted.forEach((x,i)=>{
+
+  let yesWidth=x.y/electors*100;
+  let noWidth=x.n/electors*100;
+  let neutralWidth=x.neutral/electors*100;
+
+  html+=`
+  <div class="chartRow">
+
+   <div class="chartName">${i+1}. ${x.name}</div>
+
+   <div class="barLine">
+    <span class="barLabel">YES</span>
+    <div class="barTrack">
+     <div class="bar barYes" style="width:${yesWidth}%"></div>
+    </div>
+    <span class="barValue">${x.y}</span>
+   </div>
+
+   <div class="barLine">
+    <span class="barLabel">NO</span>
+    <div class="barTrack">
+     <div class="bar barNo" style="width:${noWidth}%"></div>
+    </div>
+    <span class="barValue">${x.n}</span>
+   </div>
+
+   <div class="barLine">
+    <span class="barLabel">NEUTRAL</span>
+    <div class="barTrack">
+     <div class="bar barNeutral" style="width:${neutralWidth}%"></div>
+    </div>
+    <span class="barValue">${x.neutral}</span>
+   </div>
+
+  </div>`;
+ });
+
+ html+="</div>";
+ return html;
+}
+
+/* HELPER: FIND ALL TIED CANDIDATES */
+
+function tiedCandidates(list,key){
+
+ let highest=Math.max(...list.map(x=>x[key]));
+ return list.filter(x=>x[key]===highest);
+}
+
+function candidateNames(list){
+ return list.map(x=>x.name).join("<br>");
+}
+
+/* SHOW RESULT */
+
 function showResult(){
+
+ if(!electionStarted || simulationRunning)return;
 
  let sorted=[...c].map(x=>({
   ...x,
   neutral:electors-x.y-x.n,
+  polled:x.y+x.n,
   result:x.y-x.n
  })).sort((a,b)=>b.result-a.result);
 
- let maxYes=[...c].sort((a,b)=>b.y-a.y)[0];
- let loser=sorted[sorted.length-1];
+ // Winner: highest YES minus NO.
+ let winners=tiedCandidates(sorted,"result");
+
+ // Maximum polled: highest YES plus NO.
+ let maxPolled=tiedCandidates(sorted,"polled");
+
+ // Maximum YES: highest YES count.
+ let maxYes=tiedCandidates(sorted,"y");
+
+ // Lowest net result.
+ let lowestValue=Math.min(...sorted.map(x=>x.result));
+ let losers=sorted.filter(x=>x.result===lowestValue);
+
+ // FIX 1: Manual turnout - abstained = Electors - Max Polled
+ // Auto mode keeps its own abstained value untouched
+ let displayAbstained = abstained;
+ let displayParticipating = electors - abstained;
+ if(mode==="manual"){
+   displayParticipating = Math.max(...sorted.map(x=>x.polled));
+   displayAbstained = electors - displayParticipating;
+   // Also update global for consistency in result text
+   abstained = displayAbstained;
+ }
+ let turnout=electors?(displayParticipating/electors*100):0;
+
+ let participating=displayParticipating;
+
+ // FIX 2: Lock voting after result shown
+ resultShown=true;
+ render();
+ document.getElementById("showBtn").disabled=true;
+
+ let winnerText=candidateNames(winners);
+ let polledText=candidateNames(maxPolled);
+ let yesText=candidateNames(maxYes);
+ let loserText=candidateNames(losers);
 
  let r=`
+
  <div class="win">
- 🏆 WINNER: ${sorted[0].name}
- (${sorted[0].result} points)
+ 🏆 WINNER${winners.length>1?"S":""}:<br>
+ ${winnerText}
+ <br>
+ (${winners[0].result} net points)
  </div>
 
- ⭐ Max YES: ${maxYes.name} - ${maxYes.y}<br>
- 📉 Lowest Result: ${loser.name} - ${loser.result}
  <hr>
+
+ <b>📊 SPECIAL ELECTION CATEGORIES</b><br><br>
+
+ <b>📢 MAXIMUM POLLED:</b><br>
+ ${polledText}<br>
+ <span class="u">${maxPolled[0].polled} total votes cast</span>
+
+ <br><br>
+
+ <b>⭐ MAXIMUM YES:</b><br>
+ ${yesText}<br>
+ <span class="y">${maxYes[0].y} YES votes</span>
+
+ <br><br>
+
+ <b>📉 LOWEST RESULT:</b><br>
+ ${loserText}<br>
+ <span class="n">${losers[0].result} net points</span>
+
+ <hr>
+
+ <b>ELECTION STATISTICS</b>
+
+ <div class="summaryGrid">
+
+  <div class="summaryCard">
+   <small>Total Electors</small>
+   <strong>${electors}</strong>
+  </div>
+
+  <div class="summaryCard">
+   <small>Overall Abstained</small>
+   <strong>${displayAbstained}</strong>
+  </div>
+
+  <div class="summaryCard">
+   <small>Participation Rate</small>
+   <strong>${turnout.toFixed(1)}%</strong>
+  </div>
+
+  <div class="summaryCard">
+   <small>Participating Electors</small>
+   <strong>${participating}</strong>
+  </div>
+
+ </div>
+
  <b>FINAL ELECTION RESULT</b>
 
  <div class="wrap">
  <table class="resultTable">
- <colgroup>
- <col style="width:30px">
- <col style="width:115px">
- <col>
- <col>
- <col>
- <col>
- </colgroup>
+ <colgroup><col><col><col><col><col><col></colgroup>
+
  <tr>
  <th>Rank</th>
  <th>Candidate</th>
@@ -339,6 +973,7 @@ function showResult(){
  </tr>`;
 
  sorted.forEach((x,i)=>{
+
   r+=`
   <tr>
    <td>${i+1}</td>
@@ -354,17 +989,69 @@ function showResult(){
  </table>
  </div>
 
+ ${createChart(sorted)}
+
+ <hr>
+
+ <b>HOW RESULTS ARE CALCULATED</b><br><br>
+
+ <b>1. WINNER</b><br>
+ Highest YES minus NO.
+
+ <br><br>
+
+ <b>2. MAXIMUM POLLED</b><br>
+ Highest YES plus NO. Neutral votes are excluded.
+
+ <br><br>
+
+ <b>3. MAXIMUM YES</b><br>
+ Candidate receiving the highest YES votes.
+
+ <br><br>
+
+ <b>4. LOWEST RESULT</b><br>
+ Lowest YES minus NO.
+
+ <br><br>
+
+ <b>NEUTRAL CALCULATION</b><br>
+ Overall abstainers: <b>${displayAbstained}</b><br>
+ Participating electors: <b>${participating}</b><br>
+
  <small>
- Neutral = Electors - YES - NO |
- Result = YES - NO
+ Candidate-wise neutral = Electors - YES - NO.<br>
+ Candidate-wise neutral includes overall abstainers.<br>
+ Result = YES - NO.<br>
+ Polled = YES + NO.<br>
+ Overall abstainers do not vote for any candidate.
  </small>`;
 
  document.getElementById("result").innerHTML=r;
 
  document.getElementById("result").scrollIntoView({
- behavior:"smooth"
+  behavior:"smooth"
  });
 }
+
+/* RESET */
+
+function resetElection(){
+
+ if(simulationTimer)clearInterval(simulationTimer);
+
+ simulationRunning=false;
+ electionStarted=false;
+ resultShown=false;
+
+ selectMode(mode);
+
+ if(mode==="manual"){
+  document.getElementById("electorsInput").value=10;
+ }
+}
+
+updateLabels();
 
 </script>
 </body>
