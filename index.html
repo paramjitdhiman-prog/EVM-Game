@@ -7,52 +7,85 @@
 body{font-family:Arial;background:#111;color:#fff;text-align:center;padding:12px}
 h1{color:#ffcc00;font-size:22px}
 .sub{color:#ccc;font-size:13px}
+.setup{background:#1e293b;padding:15px;border-radius:12px;max-width:430px;margin:10px auto}
+input{padding:12px;font-size:18px;width:120px;text-align:center;border-radius:8px;border:none}
 .card{background:#222;margin:10px auto;padding:12px;border-radius:12px;max-width:430px;border:1px solid #444}
 table{width:100%;font-size:13px;border-collapse:collapse;margin:8px 0}
-td{padding:4px;border:1px solid #444}
+td{padding:5px;border:1px solid #444}
 .y{color:#4ade80}.n{color:#f87171}.u{color:#60a5fa}
-button{padding:10px 14px;margin:4px;border:none;border-radius:8px;font-weight:bold}
-.yes{background:#22c55e;color:#fff}.no{background:#ef4444;color:#fff}.neu{background:#3b82f6;color:#fff}
+button{padding:11px 18px;margin:4px;border:none;border-radius:8px;font-weight:bold}
+.yes{background:#22c55e;color:#fff}.no{background:#ef4444;color:#fff}
+button:disabled{opacity:0.4}
 #result{background:#1e293b;padding:15px;border-radius:12px;max-width:430px;margin:15px auto;text-align:left}
 .win{color:#ffcc00;font-size:18px;font-weight:bold}
 </style>
 </head>
 <body>
 <h1>🗳️ EVM GAME - FAIR ELECTION</h1>
-<p class="sub">Decades-old Worksheet • Now Live Game<br>YES = +1 | NO = -1 | NEUTRAL = 0<br>Result = YES - NO | Total = YES + NO + NEUTRAL</p>
+<p class="sub">Decades-old Worksheet • Now Live Game<br>Result = YES - NO<br>Neutral = Electors - YES - NO</p>
+
+<div class="setup" id="setup">
+<b>Step 1: Set Number of Electors</b><br><br>
+<input type="number" id="electorsInput" value="1000" min="1" max="100000"><br><br>
+<button onclick="setElectors()" style="background:#ffcc00;padding:12px 25px">SET ELECTORS & START</button><br>
+<small>Like worksheet: 1000 electors. For quick test, try 10.</small>
+</div>
+
 <div id="game"></div>
+<div id="actions" style="display:none">
 <button onclick="showResult()" style="background:#ffcc00;padding:15px 25px">SHOW RESULT</button>
 <button onclick="location.reload()" style="background:#666;color:#fff;padding:15px 20px">RESET</button>
+</div>
 <div id="result"></div>
+
 <script>
+let electors=0;
 let c=[
-{name:"Gabbar Singh - Independent",y:0,n:0,u:0},
-{name:"Champkali Devi - N.P.P.",y:0,n:0,u:0},
-{name:"Professor Bhoola Ram - L.D.P.",y:0,n:0,u:0},
-{name:"Chotu Chaiwala - L.D.P.",y:0,n:0,u:0},
-{name:"Pinky Pandit - Independent",y:0,n:0,u:0},
-{name:"Lalu Lollipop - N.D.P.",y:0,n:0,u:0}];
+{name:"Gabbar Singh - Independent",y:0,n:0},
+{name:"Champkali Devi - N.P.P.",y:0,n:0},
+{name:"Professor Bhoola Ram - L.D.P.",y:0,n:0},
+{name:"Chotu Chaiwala - L.D.P.",y:0,n:0},
+{name:"Pinky Pandit - Independent",y:0,n:0},
+{name:"Lalu Lollipop - N.D.P.",y:0,n:0}];
+
+function setElectors(){
+let v=parseInt(document.getElementById("electorsInput").value);
+if(!v||v<1){alert("Please enter number of electors, e.g. 1000");return;}
+electors=v;
+document.getElementById("setup").innerHTML="<b>✅ Electors Set: "+electors+"</b><br><small>Now vote YES or NO for each candidate. Neutral will be calculated automatically.</small>";
+document.getElementById("actions").style.display="block";
+render();
+}
 function render(){
 let h="";
 c.forEach((x,i)=>{
-let total=x.y+x.n+x.u, res=x.y-x.n;
-h+=`<div class="card"><b>${i+1}. ${x.name}</b><table><tr><td class="y">YES<br><b id="y${i}">${x.y}</b></td><td class="n">NO<br><b id="n${i}">${x.n}</b></td><td class="u">NEUTRAL<br><b id="u${i}">${x.u}</b></td><td>TOTAL<br><b id="t${i}">${total}</b></td><td>RESULT<br><b id="r${i}">${res}</b></td></tr></table><button class="yes" onclick="vote(${i},'y')">YES</button><button class="no" onclick="vote(${i},'n')">NO</button><button class="neu" onclick="vote(${i},'u')">NEUTRAL</button></div>`;
+let neutral=electors-x.y-x.n;
+let res=x.y-x.n;
+let remaining=neutral;
+let disabled = remaining<=0 ? "disabled" : "";
+h+=`<div class="card"><b>${i+1}. ${x.name}</b><table><tr><td class="y">YES<br><b>${x.y}</b></td><td class="n">NO<br><b>${x.n}</b></td><td class="u">NEUTRAL (Auto)<br><b>${neutral}</b></td><td>TOTAL<br><b>${electors}</b></td><td>RESULT<br><b>${res}</b></td></tr></table><small>Remaining to vote: ${remaining} / ${electors}</small><br><button class="yes" onclick="vote(${i},'y')" ${disabled}>YES +1</button><button class="no" onclick="vote(${i},'n')" ${disabled}>NO -1</button><button onclick="undo(${i})" style="background:#555;color:#fff">UNDO</button></div>`;
 });
 document.getElementById("game").innerHTML=h;
 }
-function vote(i,t){c[i][t]++;render();}
+function vote(i,t){
+if(c[i].y+c[i].n>=electors){alert("All "+electors+" electors have voted for this candidate. Neutral = "+(electors-c[i].y-c[i].n));return;}
+c[i][t]++; render();
+}
+function undo(i){
+if(c[i].y>0) c[i].y--;
+else if(c[i].n>0) c[i].n--;
+render();
+}
 function showResult(){
-let sorted=[...c].map(x=>({...x,result:x.y-x.n,total:x.y+x.n+x.u})).sort((a,b)=>b.result-a.result);
+let sorted=[...c].map(x=>({...x,neutral:electors-x.y-x.n,result:x.y-x.n})).sort((a,b)=>b.result-a.result);
 let maxYes=[...c].sort((a,b)=>b.y-a.y)[0];
-let maxPolled=sorted[0];
 let loser=sorted[sorted.length-1];
-let r=`<div class="win">🏆 WINNER: ${maxPolled.name} - ${maxPolled.result} points</div><br>⭐ Max YES: ${maxYes.name} - ${maxYes.y}<br>📊 Max Polled (Result): ${maxPolled.name} - ${maxPolled.result}<br>📉 Loser: ${loser.name} - ${loser.result}<br><hr>`;
-sorted.forEach((x,i)=>{r+=`${i+1}. ${x.name}<br>YES ${x.y} | NO ${x.n} | NEUTRAL ${x.u} | TOTAL ${x.total} | RESULT <b>${x.result}</b><br><br>`});
-r+=`<small>Like your worksheet: Result = YES - NO. Most YES does not always win.</small>`;
+let r=`<div class="win">🏆 WINNER: ${sorted[0].name} - ${sorted[0].result} points</div><br>⭐ Max YES: ${maxYes.name} - ${maxYes.y}<br>📊 Max Polled (Result): ${sorted[0].name} - ${sorted[0].result}<br>📉 Loser: ${loser.name} - ${loser.result}<br><hr>`;
+sorted.forEach((x,i)=>{r+=`${i+1}. ${x.name}<br>YES ${x.y} | NO ${x.n} | NEUTRAL ${x.neutral} | TOTAL ${electors} | RESULT <b>${x.result}</b><br><br>`});
+r+=`<small>Worksheet logic: Neutral = Electors - YES - NO. Result = YES - NO.</small>`;
 document.getElementById("result").innerHTML=r;
 window.scrollTo(0,document.body.scrollHeight);
 }
-render();
 </script>
 </body>
 </html>
