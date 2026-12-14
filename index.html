@@ -4,55 +4,178 @@
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EVM Election Spreadsheet</title>
+
 <style>
 *{box-sizing:border-box}
-body{font-family:Arial;background:#111827;color:white;padding:10px;margin:0}
+
+body{
+ font-family:Arial;
+ background:#111827;
+ color:white;
+ padding:10px;
+ margin:0;
+}
+
 h2{text-align:center;color:#ffcc00;font-size:21px}
 .sub{text-align:center;color:#ccc;font-size:12px}
-.setup{background:#263449;padding:12px;border-radius:8px;margin:12px auto;max-width:900px;text-align:center}
-input{padding:9px;width:100px;font-size:17px;text-align:center;border:0;border-radius:5px}
-button{border:0;border-radius:5px;padding:7px 8px;font-weight:bold;cursor:pointer}
+
+.setup{
+ background:#263449;
+ padding:12px;
+ border-radius:8px;
+ margin:12px auto;
+ max-width:900px;
+ text-align:center;
+}
+
+input{
+ padding:9px;
+ width:100px;
+ font-size:17px;
+ text-align:center;
+ border:0;
+ border-radius:5px;
+}
+
+button{
+ border:0;
+ border-radius:5px;
+ padding:8px 10px;
+ font-weight:bold;
+ cursor:pointer;
+}
+
 .start{background:#ffcc00;margin:8px}
-.wrap{max-width:1100px;margin:12px auto;overflow-x:auto;background:#1e293b;border-radius:8px}
+
+.wrap{
+ width:100%;
+ max-width:1100px;
+ margin:12px auto;
+ overflow-x:auto;
+ background:#1e293b;
+ border-radius:8px;
+}
+
 table{
  width:100%;
  border-collapse:collapse;
- table-layout:auto;
+ table-layout:fixed;
  font-size:13px;
 }
+
 th,td{
  border:1px solid #475569;
- padding:6px 5px;
+ padding:7px 3px;
  text-align:center;
  white-space:nowrap;
 }
-th{background:#334155;color:#ffcc00}
+
+/* FIRST TABLE COLUMN WIDTHS */
+
+th:nth-child(1),td:nth-child(1){
+ width:30px;
+}
+
+th:nth-child(2),td:nth-child(2){
+ width:115px;
+}
+
+th:nth-child(3),td:nth-child(3){
+ width:105px;
+}
+
+th:nth-child(4),td:nth-child(4),
+th:nth-child(5),td:nth-child(5),
+th:nth-child(6),td:nth-child(6),
+th:nth-child(7),td:nth-child(7){
+ width:calc((100% - 280px)/4);
+}
+
+th{
+ background:#334155;
+ color:#ffcc00;
+}
+
 td.name{
  text-align:left;
  font-weight:bold;
  white-space:normal;
- min-width:0;
+ overflow-wrap:break-word;
 }
+
 .y{color:#4ade80;font-weight:bold}
 .n{color:#f87171;font-weight:bold}
 .u{color:#60a5fa;font-weight:bold}
 .res{color:#ffcc00;font-weight:bold}
-.votes{display:flex;gap:3px;justify-content:center}
+
+.votes{
+ display:flex;
+ gap:3px;
+ justify-content:center;
+}
+
 .yes{background:#16a34a;color:white}
 .no{background:#dc2626;color:white}
-.vote{padding:7px 6px;font-size:11px}
+
+.vote{
+ padding:7px 5px;
+ font-size:11px;
+ min-width:45px;
+}
+
 .vote:disabled{opacity:.3}
-#result{max-width:900px;margin:15px auto;background:#263449;padding:15px;border-radius:8px;line-height:1.8}
-.win{color:#ffcc00;font-weight:bold;font-size:18px}
+
+#result{
+ max-width:900px;
+ margin:15px auto;
+ background:#263449;
+ padding:15px;
+ border-radius:8px;
+ line-height:1.8;
+}
+
+.win{
+ color:#ffcc00;
+ font-weight:bold;
+ font-size:18px;
+}
+
 .actions{text-align:center;margin:12px}
 .show{background:#ffcc00}
 .reset{background:#64748b;color:white}
 small{color:#cbd5e1}
+
+/* SECOND RESULT TABLE */
+
+.resultTable{
+ width:100%;
+ table-layout:fixed;
+ border-collapse:collapse;
+}
+
+/* Equal width for columns 3, 4, 5 and 6 */
+.resultTable th:nth-child(n+3),
+.resultTable td:nth-child(n+3){
+ width:calc((100% - 145px)/4);
+}
+
+.resultTable th:nth-child(1),
+.resultTable td:nth-child(1){
+ width:30px;
+}
+
+.resultTable th:nth-child(2),
+.resultTable td:nth-child(2){
+ width:115px;
+}
+
 </style>
 </head>
+
 <body>
 
 <h2>🗳️ EVM GAME - FAIR ELECTION</h2>
+
 <p class="sub">
 Spreadsheet Style • Live Voting<br>
 RESULT = YES - NO |
@@ -60,10 +183,16 @@ NEUTRAL = Electors - YES - NO
 </p>
 
 <div class="setup" id="setup">
+
 <b>SET NUMBER OF ELECTORS</b><br><br>
-<input type="number" id="electorsInput" value="10" min="1" max="100000">
+
+<input type="number" id="electorsInput"
+value="10" min="1" max="100000">
+
 <button class="start" onclick="setElectors()">START</button>
+
 <br><small>Example: 1000 electors</small>
+
 </div>
 
 <div class="wrap">
@@ -75,10 +204,11 @@ NEUTRAL = Electors - YES - NO
 <th>VOTE</th>
 <th>YES</th>
 <th>NO</th>
-<th>NEUTRAL</th>
-<th>RESULT</th>
+<th>Neu<br>tral</th>
+<th>Res<br>ult</th>
 </tr>
 </thead>
+
 <tbody id="game">
 <tr><td colspan="7">Set electors to start voting</td></tr>
 </tbody>
@@ -86,13 +216,16 @@ NEUTRAL = Electors - YES - NO
 </div>
 
 <div class="actions" id="actions" style="display:none">
+
 <button class="show" onclick="showResult()">SHOW RESULT</button>
 <button class="reset" onclick="location.reload()">RESET</button>
+
 </div>
 
 <div id="result"></div>
 
 <script>
+
 let electors=0;
 
 let c=[
@@ -105,6 +238,7 @@ let c=[
 ];
 
 function setElectors(){
+
  let v=parseInt(document.getElementById("electorsInput").value);
 
  if(!v||v<1||v>100000){
@@ -113,17 +247,21 @@ function setElectors(){
  }
 
  electors=v;
+
  document.getElementById("setup").innerHTML=
  "<b>✅ ELECTORS SET: "+electors+"</b>";
 
  document.getElementById("actions").style.display="block";
+
  render();
 }
 
 function render(){
+
  let h="";
 
  c.forEach((x,i)=>{
+
   let neutral=electors-x.y-x.n;
   let result=x.y-x.n;
   let disabled=neutral<=0?"disabled":"";
@@ -134,8 +272,11 @@ function render(){
    <td class="name">${x.name}</td>
    <td>
     <div class="votes">
-     <button class="yes vote" onclick="vote(${i},'y')" ${disabled}>YES</button>
-     <button class="no vote" onclick="vote(${i},'n')" ${disabled}>NO</button>
+     <button class="yes vote"
+     onclick="vote(${i},'y')" ${disabled}>YES</button>
+
+     <button class="no vote"
+     onclick="vote(${i},'n')" ${disabled}>NO</button>
     </div>
    </td>
    <td class="y">${x.y}</td>
@@ -149,12 +290,15 @@ function render(){
 }
 
 function vote(i,t){
+
  if(c[i].y+c[i].n>=electors)return;
+
  c[i][t]++;
  render();
 }
 
 function showResult(){
+
  let sorted=[...c].map(x=>({
   ...x,
   neutral:electors-x.y-x.n,
@@ -176,14 +320,22 @@ function showResult(){
  <b>FINAL ELECTION RESULT</b>
 
  <div class="wrap">
- <table>
+ <table class="resultTable">
+ <colgroup>
+ <col style="width:30px">
+ <col style="width:115px">
+ <col>
+ <col>
+ <col>
+ <col>
+ </colgroup>
  <tr>
  <th>Rank</th>
  <th>Candidate</th>
  <th>YES</th>
  <th>NO</th>
- <th>NEUTRAL</th>
- <th>RESULT</th>
+ <th>Neu<br>tral</th>
+ <th>Res<br>ult</th>
  </tr>`;
 
  sorted.forEach((x,i)=>{
@@ -201,15 +353,19 @@ function showResult(){
  r+=`
  </table>
  </div>
+
  <small>
  Neutral = Electors - YES - NO |
  Result = YES - NO
  </small>`;
 
  document.getElementById("result").innerHTML=r;
- document.getElementById("result").scrollIntoView({behavior:"smooth"});
-}
-</script>
 
+ document.getElementById("result").scrollIntoView({
+ behavior:"smooth"
+ });
+}
+
+</script>
 </body>
 </html>
